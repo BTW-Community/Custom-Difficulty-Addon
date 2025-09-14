@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "btw.community.arminias.customdifficulty.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [
+    "BTWAddonMixin"
+  ],
+  "client": [
+    "GuiCreateWorldMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "customdiff",
+  "version": "${version}",
+  "name": "Custom Difficulty Addon",
+  "description": "Allows you to customize your difficulty!",
+  "authors": [
+    "Arminias"
+  ],
+  "contact": {
+    "homepage": "https://legacyfabric.net/"
+  },
+  "license": "CC-BY-NC-4.0",
+  "icon": "assets/customdiff/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+    ],
+    "btw:addon": [
+      "btw.community.arminias.customdifficulty.CustomDifficultyAddon"
+    ]
+  },
+  "custom": {
+    "btw:addon_prefix": "CDA"
+  },
+  "mixins": [
+    "customdiff.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.14.19",
+    "minecraft": "1.6.4"
+  }
+}
