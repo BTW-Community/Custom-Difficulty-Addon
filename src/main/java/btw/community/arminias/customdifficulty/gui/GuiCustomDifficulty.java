@@ -1,5 +1,6 @@
 package btw.community.arminias.customdifficulty.gui;
 
+import btw.world.util.difficulty.DifficultyParam;
 import emi.dev.emi.emi.EmiPort;
 import emi.dev.emi.emi.api.widget.TextWidget;
 import emi.dev.emi.emi.screen.ConfigScreen;
@@ -16,6 +17,7 @@ import java.util.function.Supplier;
 public class GuiCustomDifficulty extends ConfigScreen {
     private GuiScreen parentScreen;
     public HashMap<String, Object> properties;
+    private Runnable onClose;
     private Field searchField;
     {
         try {
@@ -30,6 +32,11 @@ public class GuiCustomDifficulty extends ConfigScreen {
         super(originalGui);
         this.parentScreen = originalGui;
         this.properties = properties;
+    }
+
+    public GuiCustomDifficulty(GuiScreen originalGui, HashMap<String, Object> properties, Runnable onClose) {
+        this(originalGui, properties);
+        this.onClose = onClose;
     }
 
     @Override
@@ -74,7 +81,7 @@ public class GuiCustomDifficulty extends ConfigScreen {
                 }
             };
             for (Map.Entry<String, Object> entry : this.properties.entrySet()) {
-                if (entry.getKey().equals("name") || entry.getKey().equals("canSwitchDifficulty")) {
+                if (entry.getKey().equals("name") || entry.getKey().equals(DifficultyParam.CanDifficultyBeChanged.class.getSimpleName())) {
                     continue;
                 }
                 MutableText translation = EmiPort.translatable("customdiff.config." + entry.getKey());
@@ -163,6 +170,14 @@ public class GuiCustomDifficulty extends ConfigScreen {
     }
 
     public void updateChanges() {}
+
+    @Override
+    public void close() {
+        if (this.onClose != null) {
+            this.onClose.run();
+        }
+        super.close();
+    }
 
     /*@Override
     public void drawScreen(int i, int j, float f) {

@@ -34,14 +34,14 @@ public class GuiCreateWorldMixin extends GuiScreen {
         }
     }
 
-    @Inject(method = "actionPerformed", at = @At("TAIL"))
+    @Inject(method = "actionPerformed", at = @At("RETURN"))
     private void onCustomizeDifficultyButtonClicked(GuiButton par1GuiButton, CallbackInfo ci) {
         if (par1GuiButton.enabled && this.customizeDifficultyButton.id == par1GuiButton.id) {
             CustomDifficultyAddon.getInstance().openCustomDifficultyScreen(this);
         }
     }
 
-    @Inject(method = {"updateButtonText", "func_82288_a"}, at = @At("TAIL"))
+    @Inject(method = {"updateButtonText", "func_82288_a"}, at = @At("RETURN"))
     private void updateButtonTextInject(CallbackInfo ci) {
         this.customizeDifficultyButton.drawButton =
                 Difficulties.DIFFICULTY_LIST.get(this.difficultyID) == CustomDifficultyAddon.getInstance().getCustomDifficulty() && !this.moreOptions;

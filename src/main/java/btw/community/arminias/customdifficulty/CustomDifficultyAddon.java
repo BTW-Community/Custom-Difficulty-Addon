@@ -5,6 +5,7 @@ import btw.community.arminias.customdifficulty.gui.GuiCustomDifficulty;
 import btw.world.util.data.DataEntry;
 import btw.world.util.data.DataProvider;
 import btw.world.util.difficulty.Difficulty;
+import btw.world.util.difficulty.DifficultyParam;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.server.MinecraftServer;
@@ -14,8 +15,8 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
-import java.lang.reflect.Field;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class CustomDifficultyAddon extends BTWAddon {
@@ -33,20 +34,19 @@ public class CustomDifficultyAddon extends BTWAddon {
     @Override
     public void initialize() {
         System.out.println("Custom Difficulty Addon Version " + this.getVersionString() + " Initializing...");
-        properties.put("name", "CustomDifficulty");
-        properties.put("canSwitchDifficulty", false);
+        properties.put(DifficultyParam.CanDifficultyBeChanged.class.getSimpleName(), false);
         customDifficulty = DifficultyGenerator.generateDifficulty(properties);
         CUSTOM_DIFFICULTY_PROPERTIES = DataProvider.getBuilder(HashMap.class)
-                .name("CDA|custom_difficulty_properties")
+                .name("CDA|custom_difficulty_properties2")
                 .defaultSupplier(
                         () -> null
                 )
                 .readNBT(nbtTagCompound -> {
                     HashMap<String, Object> properties = new HashMap<>();
-                    if (!nbtTagCompound.hasKey("CDA|custom_difficulty_properties")) {
+                    if (!nbtTagCompound.hasKey("CDA|custom_difficulty_properties2")) {
                         return null;
                     }
-                    NBTTagCompound nbtTagCompoundCDA = nbtTagCompound.getCompoundTag("CDA|custom_difficulty_properties");
+                    NBTTagCompound nbtTagCompoundCDA = nbtTagCompound.getCompoundTag("CDA|custom_difficulty_properties2");
                     nbtTagCompoundCDA.getTags().forEach(tag -> {
                         NBTTagCompound innerNBT = (NBTTagCompound) tag;
                         String key = innerNBT.getName();
@@ -83,7 +83,7 @@ public class CustomDifficultyAddon extends BTWAddon {
                                 throw new IllegalArgumentException("Unknown data type: " + type);
                         }
                     });
-                    instance.activateCustomDifficulty(properties);
+                    instance.activateCustomDifficulty(properties, false);
                     return properties;
                 })
                 .writeNBT((nbtTagCompound, value) -> {
@@ -92,7 +92,7 @@ public class CustomDifficultyAddon extends BTWAddon {
                     }
                     Map<String, Object> properties = (Map<String, Object>) value;
                     NBTTagCompound nbtTagCompoundCDA = new NBTTagCompound();
-                    nbtTagCompound.setCompoundTag("CDA|custom_difficulty_properties", nbtTagCompoundCDA);
+                    nbtTagCompound.setCompoundTag("CDA|custom_difficulty_properties2", nbtTagCompoundCDA);
                     properties.forEach((key, value1) -> {
                         NBTTagCompound innerNBT = new NBTTagCompound();
                         nbtTagCompoundCDA.setTag(key, innerNBT);
@@ -131,6 +131,35 @@ public class CustomDifficultyAddon extends BTWAddon {
                     });
                 }).global().build();
         CUSTOM_DIFFICULTY_PROPERTIES.register();
+        registerAddonCommand(new CommandBase() {
+            @Override
+            public String getCommandName() {
+                return "customdifficulty";
+            }
+
+            @Override
+            public String getCommandUsage(ICommandSender iCommandSender) {
+                return "/customdifficulty";
+            }
+
+            @Override
+            public void processCommand(ICommandSender iCommandSender, String[] strings) {
+                if (iCommandSender instanceof EntityPlayerMP) {
+                    EntityPlayerMP player = (EntityPlayerMP) iCommandSender;
+                    player.playerNetServerHandler.sendPacket(new Packet250CustomPayload("customdiff|CDGui", new byte[0]));
+                }
+            }
+
+            @Override
+            public int getRequiredPermissionLevel() {
+                return 2;
+            }
+
+            @Override
+            public List addTabCompletionOptions(ICommandSender iCommandSender, String[] strings) {
+                return List.of();
+            }
+        });
     }
 
     public Difficulty getCustomDifficulty() {
@@ -147,25 +176,47 @@ public class CustomDifficultyAddon extends BTWAddon {
     }
 
     @Environment(EnvType.CLIENT)
+    public void openCustomDifficultyScreen(GuiScreen originalGui, Runnable onCloseCallback) {
+        Minecraft.getMinecraft().displayGuiScreen(new GuiCustomDifficulty(originalGui, this.properties, onCloseCallback));
+    }
+
+    @Environment(EnvType.CLIENT)
     @Override
     public boolean interceptCustomClientPacket(Minecraft mc, Packet250CustomPayload packet) {
         if (packet.channel.equals("customdiff|CDS")) {
-            parseCustomDifficultyPacket(mc, packet);
+            parseCustomDifficultyPacketClient(mc, packet);
+            return true;
+        } else if (packet.channel.equals("customdiff|CDGui")) {
+            openCustomDifficultyScreen(mc.currentScreen, () -> {
+                mc.thePlayer.sendQueue.addToSendQueue(createCustomDifficultyPacket(getProperties()));
+            });
+            return true;
+        }
+        return false;
+    }
+
+    @Override
+    public boolean serverCustomPacketReceived(NetServerHandler handler, Packet250CustomPayload packet) {
+        if (packet.channel.equals("customdiff|CDS")) {
+            parseCustomDifficultyPacketServer(handler, packet);
             return true;
         }
         return false;
     }
 
     public static Packet createCustomDifficultyPacket(MinecraftServer server) {
-        ByteArrayOutputStream byteStream = new ByteArrayOutputStream();
-        DataOutputStream dataStream = new DataOutputStream(byteStream);
         HashMap<String, Object> properties = server.worldServers[0].getData(instance.CUSTOM_DIFFICULTY_PROPERTIES);
-
         if (properties == null) {
             properties = new HashMap<>(instance.properties);
             server.worldServers[0].setData(instance.CUSTOM_DIFFICULTY_PROPERTIES, properties);
         }
 
+        return createCustomDifficultyPacket(properties);
+    }
+
+    private static Packet250CustomPayload createCustomDifficultyPacket(HashMap<String, Object> properties) {
+        ByteArrayOutputStream byteStream = new ByteArrayOutputStream();
+        DataOutputStream dataStream = new DataOutputStream(byteStream);
         properties.forEach((key, value) -> {
             try {
                 dataStream.writeUTF((String) key);
@@ -217,12 +268,26 @@ public class CustomDifficultyAddon extends BTWAddon {
     }
 
     @Environment(EnvType.CLIENT)
-    public void parseCustomDifficultyPacket(Minecraft mc, Packet250CustomPayload packet) {
+    public void parseCustomDifficultyPacketClient(Minecraft mc, Packet250CustomPayload packet) {
+        HashMap<String, Object> properties = mc.theWorld.getData(CUSTOM_DIFFICULTY_PROPERTIES);
+        if (properties == null) {
+            properties = new HashMap<>();
+            mc.theWorld.setData(CUSTOM_DIFFICULTY_PROPERTIES, properties);
+        }
+        parseCustomDifficultyPacket(packet, properties);
+    }
+
+    private void parseCustomDifficultyPacketServer(NetServerHandler handler, Packet250CustomPayload packet) {
+        HashMap<String, Object> properties = handler.playerEntity.worldObj.getData(CUSTOM_DIFFICULTY_PROPERTIES);
+        if (properties == null) {
+            properties = new HashMap<>();
+            handler.playerEntity.worldObj.setData(CUSTOM_DIFFICULTY_PROPERTIES, properties);
+        }
+        parseCustomDifficultyPacket(packet, properties);
+    }
+
+    private void parseCustomDifficultyPacket(Packet250CustomPayload packet, HashMap<String, Object> properties) {
         try {
-            HashMap<String, Object> properties = mc.theWorld.getData(CUSTOM_DIFFICULTY_PROPERTIES);
-            if (properties == null) {
-                properties = new HashMap<>();
-            }
             DataInputStream dataStream = new DataInputStream(new ByteArrayInputStream(packet.data));
             while (dataStream.available() > 0) {
                 String key = dataStream.readUTF();
@@ -258,27 +323,23 @@ public class CustomDifficultyAddon extends BTWAddon {
                         throw new Exception("Unknown data type of: " + dataStream.readUTF());
                 }
             }
-            activateCustomDifficulty(properties);
+            activateCustomDifficulty(properties, true);
         } catch (Exception e) {
             e.printStackTrace();
         }
     }
 
-    private Field propertiesField;
 
-    public void activateCustomDifficulty(HashMap<String, Object> newProperties) {
-        if (propertiesField == null) {
-            try {
-                propertiesField = customDifficulty.getClass().getField("properties");
-            } catch (NoSuchFieldException e) {
-                throw new RuntimeException(e);
+    public void activateCustomDifficulty(HashMap<String, Object> newProperties, boolean applyLocally) {
+        DifficultyGenerator.applyParams(newProperties, customDifficulty);
+        if (applyLocally) {
+            for (Map.Entry<String, Object> entry : newProperties.entrySet()) {
+                properties.put(entry.getKey(), entry.getValue());
             }
-            propertiesField.setAccessible(true);
         }
-        try {
-            propertiesField.set(customDifficulty, newProperties);
-        } catch (IllegalAccessException e) {
-            throw new RuntimeException(e);
-        }
+    }
+
+    public HashMap<String, Object> getProperties() {
+        return properties;
     }
 }

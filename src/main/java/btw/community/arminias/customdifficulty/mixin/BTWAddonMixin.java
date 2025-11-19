@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class BTWAddonMixin {
     @Inject(method = "serverPlayerConnectionInitialized", at = @At("RETURN"))
     private static void sendDifficultyToClient(NetServerHandler serverHandler, EntityPlayerMP playerMP, CallbackInfo ci) {
-        if (serverHandler.mcServer.worldServers[0].getDifficulty() == CustomDifficultyAddon.getInstance().getCustomDifficulty()) {
+        if (serverHandler.mcServer.worldServers[0].worldInfo.getDifficulty() == CustomDifficultyAddon.getInstance().getCustomDifficulty()) {
             WorldUtils.sendPacketToPlayer(serverHandler, CustomDifficultyAddon.createCustomDifficultyPacket(serverHandler.mcServer));
         }
     }
