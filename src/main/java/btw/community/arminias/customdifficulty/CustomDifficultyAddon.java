@@ -204,6 +204,9 @@ public class CustomDifficultyAddon extends BTWAddon {
     public boolean serverCustomPacketReceived(NetServerHandler handler, Packet250CustomPayload packet) {
         if (packet.channel.equals("customdiff|CDS")) {
             parseCustomDifficultyPacketServer(handler, packet);
+            for (EntityPlayerMP player : (List<EntityPlayerMP>) handler.playerEntity.worldObj.playerEntities) {
+                player.playerNetServerHandler.sendPacket(createCustomDifficultyPacket(handler.mcServer));
+            }
             return true;
         }
         return false;
