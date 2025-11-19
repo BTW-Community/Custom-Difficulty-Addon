@@ -23,7 +23,7 @@ public class CustomDifficultyAddon extends BTWAddon {
     public DataEntry.WorldDataEntry<HashMap> CUSTOM_DIFFICULTY_PROPERTIES;
 
     private static CustomDifficultyAddon instance;
-    private final HashMap<String, Object> properties = DifficultyGenerator.generateBaseProperties(new HashMap<>());
+    private HashMap<String, Object> properties;
     private Difficulty customDifficulty;
 
     public CustomDifficultyAddon() {
@@ -33,7 +33,12 @@ public class CustomDifficultyAddon extends BTWAddon {
 
     @Override
     public void initialize() {
+    }
+
+    @Override
+    public void postInitialize() {
         System.out.println("Custom Difficulty Addon Version " + this.getVersionString() + " Initializing...");
+        properties = DifficultyGenerator.generateBaseProperties(new HashMap<>());
         properties.put(DifficultyParam.CanDifficultyBeChanged.class.getSimpleName(), false);
         customDifficulty = DifficultyGenerator.generateDifficulty(properties);
         CUSTOM_DIFFICULTY_PROPERTIES = DataProvider.getBuilder(HashMap.class)
