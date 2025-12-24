@@ -1,6 +1,6 @@
 package btw.community.arminias.customdifficulty.gui;
 
-import btw.world.util.difficulty.DifficultyParam;
+import api.world.difficulty.DifficultyParam;
 import emi.dev.emi.emi.EmiPort;
 import emi.dev.emi.emi.api.widget.TextWidget;
 import emi.dev.emi.emi.screen.ConfigScreen;

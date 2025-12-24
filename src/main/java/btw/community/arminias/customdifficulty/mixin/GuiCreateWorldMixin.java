@@ -1,7 +1,7 @@
 package btw.community.arminias.customdifficulty.mixin;
 
 import btw.community.arminias.customdifficulty.CustomDifficultyAddon;
-import btw.world.util.difficulty.Difficulties;
+import btw.world.BTWDifficulties;
 import net.minecraft.src.GuiButton;
 import net.minecraft.src.GuiCreateWorld;
 import net.minecraft.src.GuiScreen;
@@ -27,9 +27,9 @@ public class GuiCreateWorldMixin extends GuiScreen {
         this.buttonList.add(this.customizeDifficultyButton);
     }
 
-    @Inject(method = "actionPerformed", at = @At(value = "FIELD", target = "Lbtw/world/util/difficulty/Difficulties;DIFFICULTY_LIST:Ljava/util/ArrayList;", remap = false, ordinal = 2))
+    @Inject(method = "actionPerformed", at = @At(value = "FIELD", target = "Lbtw/world/BTWDifficulties;DIFFICULTY_LIST:Ljava/util/ArrayList;", remap = false, ordinal = 2))
     private void actionPerformedInject(GuiButton par1GuiButton, CallbackInfo ci) {
-        if (this.difficultyID >= Difficulties.DIFFICULTY_LIST.size()) {
+        if (this.difficultyID >= BTWDifficulties.DIFFICULTY_LIST.size()) {
             this.difficultyID = 0;
         }
     }
@@ -44,6 +44,6 @@ public class GuiCreateWorldMixin extends GuiScreen {
     @Inject(method = {"updateButtonText", "func_82288_a"}, at = @At("RETURN"))
     private void updateButtonTextInject(CallbackInfo ci) {
         this.customizeDifficultyButton.drawButton =
-                Difficulties.DIFFICULTY_LIST.get(this.difficultyID) == CustomDifficultyAddon.getInstance().getCustomDifficulty() && !this.moreOptions;
+                BTWDifficulties.DIFFICULTY_LIST.get(this.difficultyID) == CustomDifficultyAddon.getInstance().getCustomDifficulty() && !this.moreOptions;
     }
 }

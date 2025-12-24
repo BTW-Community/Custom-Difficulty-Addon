@@ -1,10 +1,11 @@
 package btw.community.arminias.customdifficulty;
 
 import btw.community.arminias.customdifficulty.mixin.DifficultyAccessor;
-import btw.world.util.difficulty.Difficulties;
-import btw.world.util.difficulty.Difficulty;
-import btw.world.util.difficulty.DifficultyParam;
-import btw.world.util.difficulty.DifficultyProvider;
+import api.world.difficulty.Difficulty;
+import api.world.difficulty.DifficultyParam;
+import api.world.difficulty.DifficultyProvider;
+import btw.community.arminias.customdifficulty.mixin.DifficultyProviderAccessor;
+import btw.world.BTWDifficulties;
 import net.minecraft.src.ResourceLocation;
 import org.lwjgl.Sys;
 
@@ -20,6 +21,11 @@ public class DifficultyGenerator {
 
     public static void applyParams(HashMap<String, Object> properties, Difficulty custom) {
         HashMap<Class<? extends DifficultyParam<?>>, Object> params = ((DifficultyAccessor) (Object) custom).getParams();
+        for (Class<? extends DifficultyParam<?>> paramClass : DifficultyProviderAccessor.getDefaults().keySet()) {
+            if (!params.containsKey(paramClass)) {
+                params.put(paramClass, DifficultyProviderAccessor.getDefaults().get(paramClass));
+            }
+        }
         for (String key : properties.keySet()) {
             try {
                 Class<? extends DifficultyParam<?>> paramClass = params.keySet().stream()
@@ -35,14 +41,26 @@ public class DifficultyGenerator {
     }
 
     public static HashMap<String, Object> generateBaseProperties(HashMap<String, Object> properties) {
-        return generateBaseProperties(properties, Difficulties.STANDARD);
+        return generateBaseProperties(properties, DifficultyProviderAccessor.getDefaults());
+    }
+
+    public static HashMap<String, Object> generateBaseProperties(HashMap<String, Object> properties, HashMap<Class<? extends DifficultyParam<?>>, Object> params) {
+        return generateBaseProperties(properties, params, BTWDifficulties.STANDARD);
     }
 
     public static HashMap<String, Object> generateBaseProperties(HashMap<String, Object> properties, Difficulty difficulty) {
-        HashMap<Class<? extends DifficultyParam<?>>, Object> params = ((DifficultyAccessor) (Object) difficulty).getParams();
-        for (Class<? extends DifficultyParam<?>> paramClass : params.keySet()) {
+        return generateBaseProperties(properties, DifficultyProviderAccessor.getDefaults(), difficulty);
+    }
+
+    public static HashMap<String, Object> generateBaseProperties(HashMap<String, Object> properties, HashMap<Class<? extends DifficultyParam<?>>, Object> defaults, Difficulty difficulty) {
+        HashMap<Class<? extends DifficultyParam<?>>, Object> params_difficulty = ((DifficultyAccessor) (Object) difficulty).getParams();
+        for (Class<? extends DifficultyParam<?>> paramClass : defaults.keySet()) {
             String key = paramClass.getSimpleName();
-            properties.put(key, params.get(paramClass));
+            properties.put(key, defaults.get(paramClass));
+        }
+        for (Class<? extends DifficultyParam<?>> paramClass : params_difficulty.keySet()) {
+            String key = paramClass.getSimpleName();
+            properties.put(key, params_difficulty.get(paramClass));
         }
         return properties;
     }

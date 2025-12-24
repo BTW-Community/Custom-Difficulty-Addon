@@ -2,9 +2,9 @@ package btw.community.arminias.customdifficulty.gui;
 
 import btw.community.arminias.customdifficulty.CustomDifficultyAddon;
 import btw.community.arminias.customdifficulty.DifficultyGenerator;
-import btw.world.util.difficulty.Difficulties;
-import btw.world.util.difficulty.Difficulty;
-import btw.world.util.difficulty.DifficultyParam;
+import api.world.difficulty.Difficulty;
+import api.world.difficulty.DifficultyParam;
+import btw.world.BTWDifficulties;
 import emi.dev.emi.emi.EmiPort;
 import emi.dev.emi.emi.api.widget.TextWidget;
 import emi.dev.emi.emi.screen.ConfigPresetScreen;
@@ -46,7 +46,7 @@ public class ConfigDifficultyPresetScreen extends ConfigPresetScreen {
             throw new RuntimeException(e);
         }
         try {
-            for (Difficulty difficulty : Difficulties.DIFFICULTY_LIST) {
+            for (Difficulty difficulty : BTWDifficulties.DIFFICULTY_LIST) {
                 if (difficulty == null || difficulty == CustomDifficultyAddon.getInstance().getCustomDifficulty() || difficulty.getParamValue(DifficultyParam.IsRestricted.class)) continue;
                 TextImpl translation = new TextImpl(difficulty::getLocalizedName, "");
                 ((ListWidget) this.listField.get(this)).addEntry(new PresetWidget(() -> {

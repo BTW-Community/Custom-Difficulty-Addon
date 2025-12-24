@@ -5,10 +5,12 @@
   "compatibilityLevel": "JAVA_17",
   "mixins": [
     "BTWAddonMixin",
-    "DifficultyAccessor"
+    "DifficultyAccessor",
+    "DifficultyProviderAccessor"
   ],
   "client": [
-    "GuiCreateWorldMixin"
+    "GuiCreateWorldMixin",
+    "BTWDifficultiesMixin"
   ],
   "injectors": {
     "defaultRequire": 1

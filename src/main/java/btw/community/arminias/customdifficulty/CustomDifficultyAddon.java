@@ -1,11 +1,11 @@
 package btw.community.arminias.customdifficulty;
 
-import btw.BTWAddon;
+import api.BTWAddon;
 import btw.community.arminias.customdifficulty.gui.GuiCustomDifficulty;
-import btw.world.util.data.DataEntry;
-import btw.world.util.data.DataProvider;
-import btw.world.util.difficulty.Difficulty;
-import btw.world.util.difficulty.DifficultyParam;
+import api.world.data.DataEntry;
+import api.world.data.DataProvider;
+import api.world.difficulty.Difficulty;
+import api.world.difficulty.DifficultyParam;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.server.MinecraftServer;

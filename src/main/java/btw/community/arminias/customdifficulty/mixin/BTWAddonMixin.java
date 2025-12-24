@@ -1,9 +1,8 @@
 package btw.community.arminias.customdifficulty.mixin;
 
-import btw.AddonHandler;
-import btw.BTWAddon;
+import api.AddonHandler;
+import api.world.WorldUtils;
 import btw.community.arminias.customdifficulty.CustomDifficultyAddon;
-import btw.world.util.WorldUtils;
 import net.minecraft.src.EntityPlayerMP;
 import net.minecraft.src.NetServerHandler;
 import org.spongepowered.asm.mixin.Mixin;

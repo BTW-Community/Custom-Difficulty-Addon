@@ -1,7 +1,7 @@
 package btw.community.arminias.customdifficulty.mixin;
 
-import btw.world.util.difficulty.Difficulty;
-import btw.world.util.difficulty.DifficultyParam;
+import api.world.difficulty.Difficulty;
+import api.world.difficulty.DifficultyParam;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
